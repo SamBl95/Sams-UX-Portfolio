@@ -1,0 +1,28 @@
+name: Prepare Vite security patch
+on:
+  push:
+    branches: [security/vite-cve-2026-140097]
+    paths: [.github/workflows/vite-security-patch.yml]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --save-dev --save-exact vite@8.1.7 --package-lock-only --ignore-scripts
+      - run: npm ci
+      - run: npm ls vite rolldown
+      - run: node -e "const p=require('./package-lock.json').packages; if(p['node_modules/vite'].version!=='8.1.7'||p['node_modules/rolldown'].version!=='1.1.7') process.exit(1)"
+      - run: npm run build
+      - run: npm audit --audit-level=high
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json
+          git rm .github/workflows/vite-security-patch.yml
+          git commit -m "Patch Vite CVE-2026-140097"
+          git push
