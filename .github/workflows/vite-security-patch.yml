@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --save-dev --save-exact vite@8.4.2 --package-lock-only --ignore-scripts
+      - run: npm audit fix --package-lock-only --ignore-scripts
       - run: npm ci
       - run: npm ls vite rolldown
       - run: node -e "if(require('./package-lock.json').packages['node_modules/vite'].version!=='8.4.2') process.exit(1)"
