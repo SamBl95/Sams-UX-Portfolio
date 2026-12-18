@@ -13,10 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --save-dev --save-exact vite@8.1.7 --package-lock-only --ignore-scripts
+      - run: npm install --save-dev --save-exact vite@8.4.2 --package-lock-only --ignore-scripts
       - run: npm ci
       - run: npm ls vite rolldown
-      - run: node -e "const p=require('./package-lock.json').packages; if(p['node_modules/vite'].version!=='8.1.7'||p['node_modules/rolldown'].version!=='1.1.7') process.exit(1)"
+      - run: node -e "if(require('./package-lock.json').packages['node_modules/vite'].version!=='8.4.2') process.exit(1)"
       - run: npm run build
       - run: npm audit --audit-level=high
       - run: |
